@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <title>Preflop Equity Trainer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <p class="eyebrow">POKER STUDY / HEADS-UP</p>
+        <h1>Preflop Equity Trainer</h1>
+      </div>
+      <div class="streak" aria-label="連続正解">
+        <span>STREAK</span><strong id="streak">0</strong>
+      </div>
+    </header>
+
+    <section class="panel controls">
+      <label>難易度
+        <select id="difficulty">
+          <option value="beginner">初級</option>
+          <option value="intermediate" selected>中級</option>
+          <option value="advanced">上級</option>
+        </select>
+      </label>
+      <button id="new-question" class="secondary">新しい問題</button>
+    </section>
+
+    <section class="panel matchup">
+      <div class="player">
+        <div class="player-label"><span>YOUR HAND</span><b>HERO</b></div>
+        <div id="hero-cards" class="cards"></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="player">
+        <div class="player-label"><span>OPPONENT</span><b>VILLAIN</b></div>
+        <div id="villain-cards" class="cards"></div>
+      </div>
+    </section>
+
+    <section class="panel answer-panel">
+      <div class="question-title">
+        <h2>この勝負のエクイティは？</h2>
+        <span id="question-number">QUESTION 1</span>
+      </div>
+      <div class="estimate"><strong id="estimate-value">50</strong><span>%</span></div>
+      <input id="estimate" type="range" min="0" max="100" step="1" value="50"
+             aria-label="勝率の予想" />
+      <div class="range-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+      <button id="submit" class="primary">回答する</button>
+      <p class="small-note">引き分けはエクイティの半分として計算します。</p>
+    </section>
+
+    <section class="panel hints">
+      <div class="section-heading">
+        <h2>ヒント</h2><span class="muted">必要なときだけ開こう</span>
+      </div>
+      <div class="hint-row">
+        <button class="hint-button" data-hint="0">ヒント 1</button>
+        <p id="hint-0" class="hint-text hidden"></p>
+      </div>
+      <div class="hint-row">
+        <button class="hint-button" data-hint="1">ヒント 2</button>
+        <p id="hint-1" class="hint-text hidden"></p>
+      </div>
+      <div class="hint-row">
+        <button class="hint-button" data-hint="2">ヒント 3</button>
+        <p id="hint-2" class="hint-text hidden"></p>
+      </div>
+    </section>
+
+    <section id="result" class="panel result hidden" aria-live="polite">
+      <div class="result-head">
+        <div><p class="eyebrow">YOUR ERROR</p><h2 id="result-title">結果</h2></div>
+        <div class="error-number"><strong id="error-value">0.0</strong><span>pt</span></div>
+      </div>
+      <div class="equity-bars">
+        <div class="bar-label"><span>Hero equity</span><strong id="hero-equity">—</strong></div>
+        <div class="bar-track"><div id="hero-bar" class="bar-fill hero-fill"></div></div>
+        <div class="bar-label"><span>Villain equity</span><strong id="villain-equity">—</strong></div>
+        <div class="bar-track"><div id="villain-bar" class="bar-fill villain-fill"></div></div>
+      </div>
+      <div class="breakdown">
+        <div><span>Hero 勝ち</span><b id="wins">—</b></div>
+        <div><span>引き分け</span><b id="ties">—</b></div>
+        <div><span>Hero 負け</span><b id="losses">—</b></div>
+      </div>
+      <p id="result-explanation" class="explanation"></p>
+      <button id="continue" class="primary">次の問題へ</button>
+    </section>
+
+    <section class="panel stats">
+      <div class="section-heading"><h2>学習記録</h2><button id="reset-stats" class="text-button">記録をリセット</button></div>
+      <div class="stat-grid">
+        <div><span>回答数</span><strong id="stat-count">0</strong></div>
+        <div><span>平均誤差</span><strong id="stat-error">—</strong></div>
+        <div><span>誤差3pt以内</span><strong id="stat-accuracy">—</strong></div>
+        <div><span>ヒント使用率</span><strong id="stat-hints">—</strong></div>
+      </div>
+      <p class="small-note">記録はこのブラウザの端末内（localStorage）に保存されます。</p>
+    </section>
+
+    <footer>Equity is estimated by Monte Carlo simulation. Not a real-time poker solver.</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
