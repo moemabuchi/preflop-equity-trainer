@@ -122,17 +122,43 @@ footer { color:#71818d; text-align:center; font-size:10px; padding:13px 0; }
   body.answered .matchup { margin:5px 0; }
 }
 
-/* Clearer factor-by-factor result explanation */
-.factor-number { color:var(--green); margin-right:5px; }
-.event-rate { color:var(--muted); font-size:10px; margin:5px 0 0; }
-.event-rate b { color:var(--text); font-size:12px; }
-.analysis-item p { margin-top:3px; }
+/* Preflop equity reference scale */
+.range-scale { position:relative; padding:0 1px; }
+.range-scale input[type=range] { position:relative; z-index:2; background:transparent; }
+.range-scale input[type=range]::-webkit-slider-runnable-track {
+  height:9px; border-radius:99px;
+  background:linear-gradient(90deg,#9b4545 0%,#c47a55 32.3%,#b8a66a 45%,#8eaa79 55%,#4f9c78 70%,#17664e 85.2%,#17664e 100%);
+}
+.range-scale input[type=range]::-moz-range-track {
+  height:9px; border-radius:99px;
+  background:linear-gradient(90deg,#9b4545 0%,#c47a55 32.3%,#b8a66a 45%,#8eaa79 55%,#4f9c78 70%,#17664e 85.2%,#17664e 100%);
+}
+.range-scale input[type=range]::-webkit-slider-thumb { margin-top:-5px; }
+.range-scale input[type=range]::-moz-range-thumb { border:2px solid #fff; }
+.range-marker { position:absolute; z-index:1; top:9px; height:12px; width:2px; background:#fff; opacity:.9; pointer-events:none; }
+.range-marker.weak { left:32.3%; }
+.range-marker.strong { left:85.2%; }
+.reference-range { display:flex; justify-content:space-between; gap:8px; margin-top:7px; color:var(--muted); font-size:10px; }
+.reference-range b { color:var(--text); font-variant-numeric:tabular-nums; }
+.reference-range span { display:flex; align-items:center; gap:4px; }
+.dot { display:inline-block; width:7px; height:7px; border-radius:50%; }
+.weak-dot { background:#c47a55; }
+.strong-dot { background:#17664e; border:1px solid #72c8a6; }
+.bar-track { background:linear-gradient(90deg,#9b4545 0%,#c47a55 32.3%,#b8a66a 45%,#8eaa79 55%,#4f9c78 70%,#17664e 85.2%,#17664e 100%); }
+.hero-fill { background:linear-gradient(90deg,#b8a66a,#35bd82); }
+.villain-fill { background:linear-gradient(90deg,#b8a66a,#e66d72); }
+@media (max-width:390px) {
+  .reference-range { font-size:9px; }
+}
+
+/* Visual factor-strength indicators: occurrence frequency, not equity points */
+.factor-meter { display:flex; align-items:center; gap:7px; margin-top:5px; }
+.meter-bars { display:inline-flex; gap:3px; align-items:center; }
+.meter-bars i { display:block; width:13px; height:5px; border-radius:3px; background:var(--panel2); border:1px solid #52616a; }
+.meter-bars i.on { background:linear-gradient(90deg,#b8a66a,#35bd82); border-color:#6caa88; }
+.factor-meter small { color:var(--muted); font-size:9px; }
 @media (max-width:600px) {
-  .hand-analysis { margin-top:8px; }
-  .hand-analysis h3 { margin-bottom:5px; }
-  .analysis-item { padding:5px 0; }
-  .event-rate { font-size:9px; margin-top:3px; }
-  .event-rate b { font-size:11px; }
-  .analysis-note { margin:5px 0; }
-  .takeaway { margin-top:5px; padding:6px 7px; }
+ .factor-meter { margin-top:3px; }
+ .meter-bars i { width:11px; height:4px; }
+ .factor-meter small { font-size:8px; }
 }

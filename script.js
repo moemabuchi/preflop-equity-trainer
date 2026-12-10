@@ -185,21 +185,18 @@ function handAnalysis(hero,villain,result){
 }
 function renderAnalysis(hero,villain,result){
   const items=handAnalysis(hero,villain,result);
-  const labels={HERO:"HERO側に有利",VILLAIN:"相手側に有利",EVEN:"差なし"};
-  const html=items.map((x,i)=>{
-    // Separate the event probability from the strategic explanation.
-    const match=x.body.match(/(?:確率|可能性)：約([\\d.]+)%[。]?/);
-    const rate=match?`<div class="event-rate">発生確率の目安：<b>${match[1]}%</b></div>`:"";
-    const explanation=match?x.body.replace(match[0],"").trim():x.body;
-    return `<article class="analysis-item">
-      <div class="analysis-head"><b><span class="factor-number">${["①","②","③","④"][i]||"・"}</span>${x.title}</b>
-      <span class="side-tag ${x.side.toLowerCase()}">${labels[x.side]}</span></div>
-      ${rate}<p>${explanation}</p>
-    </article>`;
+  const labels={HERO:"HERO有利",VILLAIN:"相手有利",EVEN:"差なし"};
+  const html=items.map(x=>{
+    const match=x.body.match(/約([0-9]+(?:\\.[0-9]+)?)%/);
+    const pct=match?Number(match[1]):null;
+    // This is a visual cue for how often the described route/event occurs,
+    // not a causal estimate of how many equity points it contributes.
+    const filled=pct===null?5:Math.max(1,Math.min(5,Math.ceil(pct/20)));
+    const meter=Array.from({length:5},(_,i)=>`<i class="${i<filled?'on':''}"></i>`).join("");
+    const meterLabel=pct===null?"初期状態から保有":`発生頻度の目安 ${pct.toFixed(0)}%`;
+    return `<article class="analysis-item"><div class="analysis-head"><b>${x.title}</b><span class="side-tag ${x.side.toLowerCase()}">${labels[x.side]}</span></div><div class="factor-meter" aria-label="${meterLabel}"><span class="meter-bars">${meter}</span><small>${meterLabel}</small></div><p>${x.body}</p></article>`;
   }).join("");
-  $("hand-analysis").innerHTML=`<h3>エクイティを左右する要素</h3>${html}
-    <p class="analysis-note">※発生確率は勝率への加算値ではありません。要素同士は重複するため、足し算できません。確率は概算です。</p>
-    <p class="takeaway">${buildTakeaway(hero,villain,items)}</p>`;
+  $("hand-analysis").innerHTML=`<h3>勝率を左右する要素</h3>${html}<p class="analysis-note">※バーは勝ち筋・イベントの発生頻度の目安で、勝率への寄与ポイントではありません。要素同士は重複するため足し算できません。</p><p class="takeaway">${buildTakeaway(hero,villain,items)}</p>`;
 }
 function buildTakeaway(hero,villain,items){
   const pairH=hero[0].r===hero[1].r,pairV=villain[0].r===villain[1].r;

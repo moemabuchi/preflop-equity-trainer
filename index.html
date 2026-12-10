@@ -48,11 +48,19 @@
         <span id="question-number">QUESTION 1</span>
       </div>
       <div class="estimate"><strong id="estimate-value">50</strong><span>%</span></div>
-      <input id="estimate" type="range" min="0" max="100" step="1" value="50"
-             aria-label="勝率の予想" />
+      <div class="range-scale">
+        <input id="estimate" type="range" min="0" max="100" step="1" value="50"
+               aria-label="この対戦のエクイティ予想" />
+        <span class="range-marker weak" aria-hidden="true"></span>
+        <span class="range-marker strong" aria-hidden="true"></span>
+      </div>
       <div class="range-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+      <div class="reference-range">
+        <span><i class="dot weak-dot"></i>最弱の初手 <b>32.3%</b></span>
+        <span><i class="dot strong-dot"></i>最強の初手 <b>85.2%</b></span>
+      </div>
       <button id="submit" class="primary">回答する</button>
-      <p class="small-note">引き分けはエクイティの半分として計算します。</p>
+      <p class="small-note">色の目安は「ランダムな相手1人」と比べた初手の強さ。今の対戦の勝率は0〜100%まであり得るため、予想範囲は0〜100%のままです。引き分けはエクイティの半分として計算します。</p>
     </section>
 
     <section class="panel hints">
