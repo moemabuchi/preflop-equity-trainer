@@ -143,21 +143,21 @@ function handAnalysis(hero,villain,result){
   if(pairH||pairV){
     const side=pairH?"HERO":"VILLAIN", hand=pairH?hero:villain, other=pairH?villain:hero;
     const rank=RANK_VALUE[hand[0].r];
-    items.push({side,title:"ポケットペア",body:`${hand[0].r}${hand[1].r}は最初からワンペア。相手がペアを作らない限り、基本的にこのペアが勝ち筋になる。`});
+    items.push({side,title:"ポケットペア",impact:5,body:`${hand[0].r}${hand[1].r}は最初からワンペア。相手がペアを作らない限り、基本的にこのペアが勝ち筋になる。`});
     const outs=other.reduce((n,c)=>n+(RANK_VALUE[c.r]>rank?1:0),0);
     if(outs){
       const remainingOuts=other.reduce((n,c)=>n+(RANK_VALUE[c.r]>rank?Math.max(0,4-[...hero,...villain].filter(x=>x.r===c.r).length):0),0);
       const pct=eventAtLeastOne(48,remainingOuts,5);
-      items.push({side:side==="HERO"?"VILLAIN":"HERO",title:"オーバーカード",body:`相手のペアを上回るランクが出る確率：約${pct.toFixed(0)}%。逆転の主なルート。ただし、出ても必ず勝つわけではない。`});
+      items.push({side:side==="HERO"?"VILLAIN":"HERO",title:"オーバーカード",impact:3,body:`相手のペアを上回るランクが出る確率：約${pct.toFixed(0)}%。逆転の主なルート。ただし、出ても必ず勝つわけではない。`});
     }
     const pairRemaining=4-[...hero,...villain].filter(c=>c.r===hand[0].r).length;
     const setPct=eventAtLeastOne(48,pairRemaining,5);
-    items.push({side,title:"セット",body:`${hand[0].r}がボードに1枚以上出る確率：約${setPct.toFixed(0)}%。ペアを強いセットに発展させるルート。`});
+    items.push({side,title:"セット",impact:4,body:`${hand[0].r}がボードに1枚以上出る確率：約${setPct.toFixed(0)}%。ペアを強いセットに発展させるルート。`});
   } else {
     const sameHigh=highH[0]===highV[0];
     if(sameHigh){
       const kicker=highH[1]===highV[1]?"両者のキッカーも同じ":"キッカーの高い側が、同じトップペア同士で優位になりやすい";
-      items.push({side:highH[1]===highV[1]?"EVEN":(highH[1]>highV[1]?"HERO":"VILLAIN"),title:"キッカー",body:`両者とも同じトップカード。${kicker}。`});
+      items.push({side:highH[1]===highV[1]?"EVEN":(highH[1]>highV[1]?"HERO":"VILLAIN"),title:"キッカー",impact:2,body:`両者とも同じトップカード。${kicker}。`});
     } else {
       const hOver=highH.filter(r=>r>Math.max(...highV)).length;
       const vOver=highV.filter(r=>r>Math.max(...highH)).length;
@@ -167,19 +167,19 @@ function handAnalysis(hero,villain,result){
         const lower=heroHigher?villain:hero;
         const outs=highCards.reduce((n,c)=>n+(RANK_VALUE[c.r]>Math.max(...lower.map(x=>RANK_VALUE[x.r]))?Math.max(0,4-[...hero,...villain].filter(x=>x.r===c.r).length):0),0);
         const pct=eventAtLeastOne(48,outs,5);
-        items.push({side:heroHigher?"HERO":"VILLAIN",title:"オーバーカード",body:`高いカードがボードに1枚以上出る確率：約${pct.toFixed(0)}%。ペアを作って逆転する主なルート。`});
+        items.push({side:heroHigher?"HERO":"VILLAIN",title:"オーバーカード",impact:3,body:`高いカードがボードに1枚以上出る確率：約${pct.toFixed(0)}%。ペアを作って逆転する主なルート。`});
       }
     }
   }
   const suitedSide=hero[0].s===hero[1].s?"HERO":(villain[0].s===villain[1].s?"VILLAIN":null);
   if(suitedSide){
     const pct=suitedSide==="HERO"?result.heroFlush:result.villainFlush;
-    items.push({side:suitedSide,title:"フラッシュ",body:`同じスートがボードに3枚以上出る確率：約${pct.toFixed(1)}%。フラッシュ完成のルート。`});
+    items.push({side:suitedSide,title:"フラッシュ",impact:4,body:`同じスートがボードに3枚以上出る確率：約${pct.toFixed(1)}%。フラッシュ完成のルート。`});
   }
   const connSide=Math.abs(highH[0]-highH[1])<=4 && highH[0]-highH[1]>=1?"HERO":(Math.abs(highV[0]-highV[1])<=4 && highV[0]-highV[1]>=1?"VILLAIN":null);
   if(connSide){
     const pct=connSide==="HERO"?result.heroStraight:result.villainStraight;
-    items.push({side:connSide,title:"ストレート",body:`手札とボードで5連続のランクができる確率：約${pct.toFixed(1)}%。ストレートの追加ルート。`});
+    items.push({side:connSide,title:"ストレート",impact:4,body:`手札とボードで5連続のランクができる確率：約${pct.toFixed(1)}%。ストレートの追加ルート。`});
   }
   return items.slice(0,4);
 }
@@ -187,16 +187,12 @@ function renderAnalysis(hero,villain,result){
   const items=handAnalysis(hero,villain,result);
   const labels={HERO:"HERO有利",VILLAIN:"相手有利",EVEN:"差なし"};
   const html=items.map(x=>{
-    const match=x.body.match(/約([0-9]+(?:\\.[0-9]+)?)%/);
-    const pct=match?Number(match[1]):null;
-    // This is a visual cue for how often the described route/event occurs,
-    // not a causal estimate of how many equity points it contributes.
-    const filled=pct===null?5:Math.max(1,Math.min(5,Math.ceil(pct/20)));
+    const filled=Math.max(1,Math.min(5,x.impact??3));
     const meter=Array.from({length:5},(_,i)=>`<i class="${i<filled?'on':''}"></i>`).join("");
-    const meterLabel=pct===null?"初期状態から保有":`発生頻度の目安 ${pct.toFixed(0)}%`;
-    return `<article class="analysis-item"><div class="analysis-head"><b>${x.title}</b><span class="side-tag ${x.side.toLowerCase()}">${labels[x.side]}</span></div><div class="factor-meter" aria-label="${meterLabel}"><span class="meter-bars">${meter}</span><small>${meterLabel}</small></div><p>${x.body}</p></article>`;
+    const impactLabel=["","小さい","やや小さい","中程度","大きい","非常に大きい"][filled];
+    return `<article class="analysis-item"><div class="analysis-head"><b>${x.title}</b><span class="side-tag ${x.side.toLowerCase()}">${labels[x.side]}</span></div><div class="factor-meter" aria-label="勝率への影響度：${impactLabel}"><span class="meter-bars">${meter}</span><small>勝率への影響：${impactLabel}</small></div><p>${x.body}</p></article>`;
   }).join("");
-  $("hand-analysis").innerHTML=`<h3>勝率を左右する要素</h3>${html}<p class="analysis-note">※バーは勝ち筋・イベントの発生頻度の目安で、勝率への寄与ポイントではありません。要素同士は重複するため足し算できません。</p><p class="takeaway">${buildTakeaway(hero,villain,items)}</p>`;
+  $("hand-analysis").innerHTML=`<h3>勝率を左右する要素</h3>${html}<p class="analysis-note">※メーターは各要素の重要度を示す定性的な目安です。個別の勝率ポイントを計算したものではなく、要素同士も重複するため足し算できません。</p><p class="takeaway">${buildTakeaway(hero,villain,items)}</p>`;
 }
 function buildTakeaway(hero,villain,items){
   const pairH=hero[0].r===hero[1].r,pairV=villain[0].r===villain[1].r;

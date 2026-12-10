@@ -87,10 +87,13 @@
         <div class="error-number"><strong id="error-value">0.0</strong><span>pt</span></div>
       </div>
       <div class="equity-bars">
-        <div class="bar-label"><span>Hero equity</span><strong id="hero-equity">—</strong></div>
-        <div class="bar-track"><div id="hero-bar" class="bar-fill hero-fill"></div></div>
-        <div class="bar-label"><span>Villain equity</span><strong id="villain-equity">—</strong></div>
-        <div class="bar-track"><div id="villain-bar" class="bar-fill villain-fill"></div></div>
+        <div class="equity-labels">
+          <div class="bar-label"><span>HERO</span><strong id="hero-equity">—</strong></div>
+          <div class="bar-label"><span>VILLAIN</span><strong id="villain-equity">—</strong></div>
+        </div>
+        <div class="equity-split" role="img" aria-label="HEROとVILLAINのエクイティ比較">
+          <div id="hero-bar" class="split-fill hero-fill"></div><div id="villain-bar" class="split-fill villain-fill"></div>
+        </div>
       </div>
       <div class="breakdown">
         <div><span>Hero 勝ち</span><b id="wins">—</b></div>
