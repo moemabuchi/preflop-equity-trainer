@@ -109,16 +109,90 @@ function evaluate7(cards){
 function equityMonteCarlo(hero,villain,trials=TRIALS){
   const used=new Set([...hero,...villain].map(cardId));
   const remaining=freshDeck().filter(c=>!used.has(cardId(c)));
-  let wins=0,ties=0,losses=0;
+  let wins=0,ties=0,losses=0,heroStraight=0,villainStraight=0;
+  let heroFlush=0,villainFlush=0;
   for(let t=0;t<trials;t++){
-    // Partial Fisher-Yates: select five board cards without replacement.
     const a=remaining.slice();
     for(let i=0;i<5;i++){const j=i+randomInt(a.length-i);[a[i],a[j]]=[a[j],a[i]];}
     const board=a.slice(0,5);
-    const h=evaluate7([...hero,...board]),v=evaluate7([...villain,...board]);
+    const hCards=[...hero,...board],vCards=[...villain,...board];
+    const h=evaluate7(hCards),v=evaluate7(vCards);
     if(h>v) wins++; else if(h===v) ties++; else losses++;
+    if(straightHigh(hCards.map(c=>RANK_VALUE[c.r]))>0) heroStraight++;
+    if(straightHigh(vCards.map(c=>RANK_VALUE[c.r]))>0) villainStraight++;
+    if(hero[0].s===hero[1].s && board.filter(c=>c.s===hero[0].s).length>=3) heroFlush++;
+    if(villain[0].s===villain[1].s && board.filter(c=>c.s===villain[0].s).length>=3) villainFlush++;
   }
-  return {wins,ties,losses,trials,equity:(wins+ties/2)/trials*100};
+  return {wins,ties,losses,trials,equity:(wins+ties/2)/trials*100,
+    heroStraight:heroStraight/trials*100,villainStraight:villainStraight/trials*100,
+    heroFlush:heroFlush/trials*100,villainFlush:villainFlush/trials*100};
+}
+function choose(n,k){
+  if(k<0||k>n)return 0;
+  let out=1;for(let i=1;i<=k;i++)out=out*(n-i+1)/i;return out;
+}
+function eventAtLeastOne(total,successes,draws){
+  if(successes<=0)return 0;
+  return (1-choose(total-successes,draws)/choose(total,draws))*100;
+}
+function handAnalysis(hero,villain,result){
+  const items=[];
+  const pairH=hero[0].r===hero[1].r, pairV=villain[0].r===villain[1].r;
+  const highH=hero.map(c=>RANK_VALUE[c.r]).sort((a,b)=>b-a);
+  const highV=villain.map(c=>RANK_VALUE[c.r]).sort((a,b)=>b-a);
+  if(pairH||pairV){
+    const side=pairH?"HERO":"VILLAIN", hand=pairH?hero:villain, other=pairH?villain:hero;
+    const rank=RANK_VALUE[hand[0].r];
+    items.push({side,title:"ポケットペア",body:`${hand[0].r}${hand[1].r}は最初からワンペア。相手がペアを作らない限り、基本的にこのペアが勝ち筋になる。`});
+    const outs=other.reduce((n,c)=>n+(RANK_VALUE[c.r]>rank?1:0),0);
+    if(outs){
+      const remainingOuts=other.reduce((n,c)=>n+(RANK_VALUE[c.r]>rank?Math.max(0,4-[...hero,...villain].filter(x=>x.r===c.r).length):0),0);
+      const pct=eventAtLeastOne(48,remainingOuts,5);
+      items.push({side:side==="HERO"?"VILLAIN":"HERO",title:"オーバーカード",body:`相手のペアを上回るランクが出る確率：約${pct.toFixed(0)}%。逆転の主なルート。ただし、出ても必ず勝つわけではない。`});
+    }
+    const pairRemaining=4-[...hero,...villain].filter(c=>c.r===hand[0].r).length;
+    const setPct=eventAtLeastOne(48,pairRemaining,5);
+    items.push({side,title:"セット",body:`${hand[0].r}がボードに1枚以上出る確率：約${setPct.toFixed(0)}%。ペアを強いセットに発展させるルート。`});
+  } else {
+    const sameHigh=highH[0]===highV[0];
+    if(sameHigh){
+      const kicker=highH[1]===highV[1]?"両者のキッカーも同じ":"キッカーの高い側が、同じトップペア同士で優位になりやすい";
+      items.push({side:highH[1]===highV[1]?"EVEN":(highH[1]>highV[1]?"HERO":"VILLAIN"),title:"キッカー",body:`両者とも同じトップカード。${kicker}。`});
+    } else {
+      const hOver=highH.filter(r=>r>Math.max(...highV)).length;
+      const vOver=highV.filter(r=>r>Math.max(...highH)).length;
+      if(hOver||vOver){
+        const heroHigher=highH[0]>highV[0];
+        const highCards=heroHigher?hero:villain;
+        const lower=heroHigher?villain:hero;
+        const outs=highCards.reduce((n,c)=>n+(RANK_VALUE[c.r]>Math.max(...lower.map(x=>RANK_VALUE[x.r]))?Math.max(0,4-[...hero,...villain].filter(x=>x.r===c.r).length):0),0);
+        const pct=eventAtLeastOne(48,outs,5);
+        items.push({side:heroHigher?"HERO":"VILLAIN",title:"オーバーカード",body:`高いカードがボードに1枚以上出る確率：約${pct.toFixed(0)}%。ペアを作って逆転する主なルート。`});
+      }
+    }
+  }
+  const suitedSide=hero[0].s===hero[1].s?"HERO":(villain[0].s===villain[1].s?"VILLAIN":null);
+  if(suitedSide){
+    const pct=suitedSide==="HERO"?result.heroFlush:result.villainFlush;
+    items.push({side:suitedSide,title:"フラッシュ",body:`同じスートがボードに3枚以上出る確率：約${pct.toFixed(1)}%。フラッシュ完成のルート。`});
+  }
+  const connSide=Math.abs(highH[0]-highH[1])<=4 && highH[0]-highH[1]>=1?"HERO":(Math.abs(highV[0]-highV[1])<=4 && highV[0]-highV[1]>=1?"VILLAIN":null);
+  if(connSide){
+    const pct=connSide==="HERO"?result.heroStraight:result.villainStraight;
+    items.push({side:connSide,title:"ストレート",body:`手札とボードで5連続のランクができる確率：約${pct.toFixed(1)}%。ストレートの追加ルート。`});
+  }
+  return items.slice(0,4);
+}
+function renderAnalysis(hero,villain,result){
+  const items=handAnalysis(hero,villain,result);
+  const labels={HERO:"HERO有利",VILLAIN:"相手有利",EVEN:"差なし"};
+  const html=items.map(x=>`<article class="analysis-item"><div class="analysis-head"><b>${x.title}</b><span class="side-tag ${x.side.toLowerCase()}">${labels[x.side]}</span></div><p>${x.body}</p></article>`).join("");
+  $("hand-analysis").innerHTML=`<h3>勝率を左右する要素</h3>${html}<p class="analysis-note">※発生確率は勝率への加算値ではありません。要素同士は重複するため、足し算できません。</p><p class="takeaway">${buildTakeaway(hero,villain,items)}</p>`;
+}
+function buildTakeaway(hero,villain,items){
+  const pairH=hero[0].r===hero[1].r,pairV=villain[0].r===villain[1].r;
+  if(pairH||pairV){const p=pairH?hero:villain, other=pairH?villain:hero;return `${p[0].r}${p[1].r}は既にペアを持つ一方、相手にはオーバーカードで逆転する道がある。ペアの現時点の強さと相手の改善ルートを比べよう。`;}
+  return "ハイカードの高さだけでなく、ペアを作るルートとストレート・フラッシュの可能性も合わせて考えよう。";
 }
 
 function renderCards(target,hand){
@@ -152,6 +226,7 @@ function renderStats(){
   $("streak").textContent=stats.streak;
 }
 function newQuestion(){
+  document.body.classList.remove("answered");
   answered=false;hintCount=0;questionCount++;
   current=chooseMatchup($("difficulty").value);
   current.hints=makeHints(current.hero,current.villain);
@@ -179,7 +254,9 @@ function submitAnswer(){
   $("wins").textContent=(result.wins/result.trials*100).toFixed(1)+"%";
   $("ties").textContent=(result.ties/result.trials*100).toFixed(1)+"%";
   $("losses").textContent=(result.losses/result.trials*100).toFixed(1)+"%";
-  $("result-explanation").textContent=`あなたの予想は ${estimate.toFixed(0)}%。シミュレーション ${result.trials.toLocaleString()} 回の推定値との差は ${error.toFixed(1)} ポイントです。`;
+  $("result-explanation").textContent=`あなたの予想 ${estimate.toFixed(0)}% ／ 推定値との差 ${error.toFixed(1)}pt`;
+  renderAnalysis(current.hero,current.villain,result);
+  document.body.classList.add("answered");
   stats.count++;stats.totalError+=error;if(error<=3)stats.within3++;stats.hints+=hintCount;
   stats.streak=error<=3?stats.streak+1:0;stats.bestStreak=Math.max(stats.bestStreak,stats.streak);
   saveStats();renderStats();

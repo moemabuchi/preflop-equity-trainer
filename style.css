@@ -62,3 +62,62 @@ input[type=range] { width:100%; accent-color:var(--green); height:28px; cursor:p
 .stat-grid strong { font-size:18px; }
 footer { color:#71818d; text-align:center; font-size:10px; padding:13px 0; }
 @media (max-width:390px) { .panel { padding:14px; } .stat-grid { grid-template-columns:repeat(2,1fr); } .player-label { letter-spacing:.4px; } }
+
+/* Compact, no-scroll mobile learning flow */
+.hand-analysis { margin:12px 0 2px; }
+.hand-analysis h3 { font-size:13px; margin:0 0 8px; }
+.analysis-item { padding:8px 0; border-top:1px solid var(--line); }
+.analysis-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; }
+.side-tag { font-size:9px; font-weight:800; padding:3px 7px; border-radius:99px; background:var(--panel2); color:var(--muted); white-space:nowrap; }
+.side-tag.hero { color:var(--green); }
+.side-tag.villain { color:var(--red); }
+.side-tag.even { color:var(--muted); }
+.analysis-item p { color:#d4dee5; font-size:11px; line-height:1.45; margin:4px 0 0; }
+.analysis-note { color:var(--muted); font-size:9px; line-height:1.35; margin:7px 0; }
+.takeaway { background:var(--panel2); border-radius:9px; padding:9px; font-size:11px; line-height:1.45; margin:8px 0 0; }
+@media (max-width:600px) {
+  .app { width:min(100% - 20px, 460px); padding:10px 0 calc(10px + env(safe-area-inset-bottom)); }
+  .top { margin-bottom:8px; }
+  h1 { font-size:19px; }
+  .eyebrow { font-size:8px; letter-spacing:1px; }
+  .streak { padding:5px 9px; min-width:54px; }
+  .streak strong { font-size:17px; }
+  .panel { padding:10px; border-radius:12px; margin:7px 0; }
+  .controls { padding:7px 10px; }
+  select { padding:7px 9px; }
+  .secondary { padding:8px 10px; font-size:11px; }
+  .matchup { padding:11px 8px; gap:5px; }
+  .player-label { margin-bottom:6px; font-size:8px; }
+  .cards { gap:5px; }
+  .card { width:clamp(43px,13vw,58px); padding:5px; border-radius:7px; }
+  .card .rank { font-size:22px; }
+  .card .suit { font-size:19px; }
+  .answer-panel { padding:10px 12px; }
+  h2 { font-size:14px; }
+  .estimate { margin:7px 0 2px; }
+  .estimate strong { font-size:39px; }
+  input[type=range] { height:23px; }
+  .primary { padding:10px; margin-top:7px; font-size:14px; }
+  .small-note { margin-top:5px; font-size:9px; }
+  .hints { padding:9px 10px; }
+  .hint-row { padding-top:6px; margin-top:6px; }
+  .hint-button { padding:7px 9px; font-size:11px; }
+  .stat-grid { margin-top:8px; }
+  .result { padding:10px; }
+  .result-head { margin-bottom:4px; }
+  .equity-bars { margin-top:8px; }
+  .bar-label { margin:5px 0 3px; font-size:10px; }
+  .bar-track { height:8px; }
+  .breakdown { margin-top:8px; gap:5px; }
+  .breakdown div { padding:6px 4px; }
+  .breakdown span { font-size:9px; margin-bottom:2px; }
+  .breakdown b { font-size:13px; }
+  .explanation { font-size:10px; margin:7px 0; }
+  .analysis-item { padding:6px 0; }
+  .analysis-item p { font-size:10px; line-height:1.35; }
+  .takeaway { font-size:10px; padding:7px; }
+  body.answered .controls, body.answered .answer-panel, body.answered .hints, body.answered .stats, body.answered footer { display:none; }
+  body.answered .app { padding-top:7px; }
+  body.answered .top { margin-bottom:5px; }
+  body.answered .matchup { margin:5px 0; }
+}
